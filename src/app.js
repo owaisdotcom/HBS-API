@@ -27,7 +27,7 @@ const allowedOrigins = new Set(
     'http://localhost:5174',
     'https://hbs-api-three.vercel.app',
     'https://hbs-api-ten.vercel.app',
-
+    'https://api.hijabsbyshiza.com',
     process.env.FRONTEND_URL
   ].filter(Boolean)
 );

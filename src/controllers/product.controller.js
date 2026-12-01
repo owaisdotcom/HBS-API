@@ -873,7 +873,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
     });
   }
 
-  // Derive product stock from all sizes across all color variants
+  // Derive product stock (and sync top-level price if not explicitly supplied) from variants
   if (Array.isArray(updateFields.variants) && updateFields.variants.length > 0) {
     updateFields.stock = updateFields.variants.reduce((sum, colorVariant) => {
       const sizesStock = (colorVariant.sizes || []).reduce((sizeSum, size) => {
@@ -889,6 +889,14 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
       }, 0);
       return sum + sizesStock;
     }, 0);
+
+    if (updateFields.price === undefined) {
+      const firstActiveVar = updateFields.variants.find(v => v?.isActive !== false) || updateFields.variants[0];
+      const firstActiveSize = firstActiveVar?.sizes?.find(s => s?.isActive !== false) || firstActiveVar?.sizes?.[0];
+      if (firstActiveSize?.price != null) {
+        updateFields.price = Number(firstActiveSize.price);
+      }
+    }
   }
 
   // Normalize images if provided directly as JSON / array without shouldUpdateImages
