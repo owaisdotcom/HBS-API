@@ -1020,11 +1020,12 @@ export const createOrder = asyncHandler(async (req, res, next) => {
           return next(new ApiError(`Insufficient stock for "${variantLabel}". Available: ${variantStock}, requested: ${requestedQty}`, 400));
         }
 
-        // Check Customization options requirement (Tie or Elastic)
+        // Check Customization options requirement (Tie, Elastic, or Bridal Length)
         if (sizeV.hasTieElastic) {
           const hasTieSelection = item.selectedTieElastic && ['tie', 'elastic'].includes(item.selectedTieElastic);
-          if (!hasTieSelection) {
-            return next(new ApiError(`Please select a customization option (Tie or Elastic) for ${product.name}`, 400));
+          const hasBridalSelection = sizeV.hasBridalLength && item.selectedBridalLength === 'bridal';
+          if (!hasTieSelection && !hasBridalSelection) {
+            return next(new ApiError(`Please select a customization option (Tie, Elastic${sizeV.hasBridalLength ? ', or Bridal Length' : ''}) for ${product.name}`, 400));
           }
         }
 
