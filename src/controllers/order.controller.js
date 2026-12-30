@@ -333,12 +333,14 @@ export const checkItemsStock = async (items = [], session = null) => {
   }
 
   // Batch-fetch all required bundles and products in at most 2 queries (prevents N+1 timeouts)
-  const bundleIds = [...bundleDemands.values()].map(d => d.id).filter(Boolean);
+  const bundleIds = [...bundleDemands.values()]
+    .map(d => d.id?.toString())
+    .filter(id => id && mongoose.Types.ObjectId.isValid(id));
   const allProductIds = [
     ...new Set([
-      ...[...simpleProductDemands.values()].map(d => d.productId.toString()),
-      ...[...variantSizeDemands.values()].map(d => d.productId.toString())
-    ])
+      ...[...simpleProductDemands.values()].map(d => d.productId?.toString()),
+      ...[...variantSizeDemands.values()].map(d => d.productId?.toString())
+    ].filter(id => id && mongoose.Types.ObjectId.isValid(id)))
   ];
 
   const bundleQuery = bundleIds.length ? PreMadeBundle.find({ _id: { $in: bundleIds } }) : null;
