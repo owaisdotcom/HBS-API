@@ -5,6 +5,7 @@ import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendVerificationEmail, sendVerificationOTP, sendPasswordResetEmail, sendWelcomeEmail } from '../services/email.service.js';
+import { validateEmailWithDomainCheck } from '../utils/emailValidation.js';
 
 // Generate JWT token (requires JWT_SECRET in .env)
 const generateToken = (id) => {
@@ -25,6 +26,11 @@ export const signup = asyncHandler(async (req, res, next) => {
 
   // Normalize email (lowercase and trim)
   const normalizedEmail = email.toLowerCase().trim();
+
+  const emailCheck = validateEmailWithDomainCheck(normalizedEmail);
+  if (!emailCheck.valid) {
+    return next(new ApiError(emailCheck.message || 'Please provide a valid email address', 400));
+  }
 
 
 

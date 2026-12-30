@@ -4,6 +4,7 @@ import ApiResponse from '../utils/ApiResponse.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendGuestVerificationOTP } from '../services/email.service.js';
+import { validateEmailWithDomainCheck } from '../utils/emailValidation.js';
 
 /**
  * @route   POST /api/auth/guest-send-otp
@@ -19,9 +20,9 @@ export const sendGuestOTP = asyncHandler(async (req, res, next) => {
 
   const normalizedEmail = email.toLowerCase().trim();
 
-  // Basic email regex validation
-  if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
-    return next(new ApiError('Please provide a valid email address', 400));
+  const emailCheck = validateEmailWithDomainCheck(normalizedEmail);
+  if (!emailCheck.valid) {
+    return next(new ApiError(emailCheck.message || 'Please provide a valid email address', 400));
   }
 
   // Check cooldown period (60 seconds)
